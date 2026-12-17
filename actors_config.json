@@ -906,6 +906,88 @@
      }
     }
    }
+  },
+  {
+   "name": "get_new_upwork_jobs",
+   "actorId": "mukedlii/upwork-job-alerts-monitor",
+   "actorNumericId": "TBb19UIWWYKXG2eqt",
+   "description": "Find NEW Upwork job postings matching keywords or skills, with only-new alerts. Use when the user freelances on Upwork or wants fresh job leads without refreshing search pages. Each run returns only jobs not delivered by previous runs, filtered by job type (hourly / fixed-price), minimum hourly rate, minimum fixed budget and excluded keywords. No login needed. STATUS: launching soon — not yet callable.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "excludeKeywords": {
+      "type": "array",
+      "title": "Exclude keywords",
+      "description": "Skip any job whose title or description contains one of these words (case-insensitive). Handy for cutting spam patterns, e.g. \"telegram\", \"whatsapp\", \"crypto\".",
+      "default": []
+     },
+     "jobType": {
+      "type": "string",
+      "title": "Job type",
+      "description": "Only return jobs of this type.",
+      "default": "any",
+      "enum": [
+       "any",
+       "hourly",
+       "fixed-price"
+      ]
+     },
+     "maxJobsPerSearch": {
+      "type": "integer",
+      "title": "Max new jobs per search",
+      "description": "Cap on new jobs delivered per search per run.",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 200
+     },
+     "minFixedBudget": {
+      "type": "number",
+      "title": "Minimum fixed-price budget (USD)",
+      "description": "For fixed-price jobs: skip jobs with a budget below this. 0 = no minimum.",
+      "default": 0
+     },
+     "minHourlyRate": {
+      "type": "number",
+      "title": "Minimum hourly rate (USD)",
+      "description": "For hourly jobs: skip jobs whose top hourly rate is below this. 0 = no minimum.",
+      "default": 0
+     },
+     "onlyNewJobs": {
+      "type": "boolean",
+      "title": "Only new jobs (delta mode)",
+      "description": "On (recommended): scheduled runs return only jobs not seen in previous runs. Off: every matching job on the first results page is returned on every run.",
+      "default": true
+     },
+     "paymentVerifiedOnly": {
+      "type": "boolean",
+      "title": "Payment-verified clients only",
+      "description": "Only return jobs whose client Upwork reports as payment-verified. Note: Upwork's logged-out view often withholds client verification data, so this filter can return very few jobs — leave it off unless you know you need it.",
+      "default": false
+     },
+     "proxyConfiguration": {
+      "type": "object",
+      "title": "Proxy configuration",
+      "description": "Upwork blocks plain datacenter traffic, so a residential proxy is required. If you leave this empty, the Actor uses Apify Proxy RESIDENTIAL (US) automatically — proxy traffic is billed to your own Apify plan, as with every working Upwork Actor.",
+      "default": {
+       "apifyProxyCountry": "US",
+       "apifyProxyGroups": [
+        "RESIDENTIAL"
+       ],
+       "useApifyProxy": true
+      }
+     },
+     "searchQueries": {
+      "type": "array",
+      "title": "Search queries",
+      "description": "Upwork job searches to watch (keywords, e.g. \"python\", \"logo design\", \"data entry\"). Each search is loaded newest-first and only jobs you have not seen before are returned.",
+      "default": [
+       "python"
+      ]
+     }
+    }
+   },
+   "pricing": "$0.003 per new job + $0.005 per search check",
+   "storeUrl": "https://apify.com/mukedlii/upwork-job-alerts-monitor"
   }
  ]
 }
