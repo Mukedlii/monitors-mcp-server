@@ -1,0 +1,19 @@
+# Smithery configuration for Monitors MCP Server (stdio)
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - apifyToken
+    properties:
+      apifyToken:
+        type: string
+        description: "Your own Apify API token (free: https://console.apify.com/settings/integrations). Tool calls run on your Apify account at the Actors' public pay-per-event prices."
+  commandFunction: |-
+    (config) => ({
+      command: 'python3',
+      args: ['server.py'],
+      env: { APIFY_TOKEN: config.apifyToken }
+    })
+  exampleConfig:
+    apifyToken: "YOUR_APIFY_TOKEN"

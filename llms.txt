@@ -1,0 +1,25 @@
+# Monitors MCP Server
+
+> An MCP server that lets AI agents fetch live, structured web data through production Apify Actors: company job postings (Greenhouse/Lever/Ashby/SmartRecruiters), public Telegram channel posts, YouTube transcripts and comments, Google Play reviews, Google Maps local-business contacts with extracted emails, Profession.hu (Hungary) job listings, and electricity prices by country. Calls run on the operator's own Apify token (env APIFY_TOKEN) and are billed by Apify at each Actor's public pay-per-event price; tools/list is free. Most tools support a delta mode that returns and charges only for new or changed rows.
+
+## Install
+
+- Repository: https://github.com/Mukedlii/monitors-mcp-server
+- Transport: stdio (JSON-RPC), Python 3.10+, no dependencies
+- Command: `python3 server.py` with environment variable `APIFY_TOKEN` set to the operator's own Apify token (free token: https://console.apify.com/settings/integrations)
+
+## Tools (live on the Apify Store)
+
+- find_company_job_postings: Find current job postings at specific companies; ATS auto-detection, salary ranges when published, only-new and closed-job detection. $0.003/job + $0.005/company checked. https://apify.com/mukedlii/ats-jobs-scraper-by-company
+- get_telegram_channel_posts: Latest posts from public Telegram channels, with an only-new monitoring mode. $0.004/post + $0.005/channel. https://apify.com/mukedlii/telegram-channel-posts-monitor
+- get_youtube_transcripts: Bulk YouTube transcripts/subtitles for summarisation, quoting and RAG. $0.01/transcript. https://apify.com/mukedlii/youtube-transcript-bulk
+- get_youtube_comments: YouTube comments and replies export for feedback and sentiment analysis. $0.004/comment. https://apify.com/mukedlii/youtube-comments-export
+- get_google_play_reviews: Google Play reviews of an Android app by package ID, filterable by country/language/rating. $0.004/review. https://apify.com/mukedlii/google-play-reviews-export
+- find_local_business_contacts: Local businesses from Google Maps search with phone, website, rating and public emails extracted from business websites. $0.05/result. https://apify.com/mukedlii/google-maps-email-finder
+- search_hungarian_jobs_profession_hu: Job listings from Profession.hu, Hungary's largest job board. $0.01/listing + $0.005/run. https://apify.com/mukedlii/profession-hu-job-scraper
+- get_electricity_price_data: Electricity price data by country. $0.02/country row + $0.005/run. https://apify.com/mukedlii/global-electricity-price-monitor
+
+## Notes
+
+- The server contains no credentials; the operator's own Apify token is used for every call.
+- Eight additional monitors (competitor Google Ads with OCR, SAM.gov opportunities and amendments, Shopify change detection, press coverage, Substack, Google News, domain audits, App Store reviews) are in pre-launch and are not callable yet.

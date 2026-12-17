@@ -1,0 +1,911 @@
+{
+ "about": "Tool registry for monitors-mcp-server. 'tools' are live on the Apify Store and callable today. 'pending_publication' are finished Actors that are not yet published on the Store; the server exposes them only when MONITORS_MCP_INCLUDE_PENDING=1 (owner testing). Move an entry to 'tools' the day its Actor is published.",
+ "tools": [
+  {
+   "name": "find_company_job_postings",
+   "actorId": "mukedlii/ats-jobs-scraper-by-company",
+   "actorNumericId": "7I0Dv6KDqQ2I4an9q",
+   "storeUrl": "https://apify.com/mukedlii/ats-jobs-scraper-by-company",
+   "description": "Find current job postings at specific companies. Use when the user wants open roles, hiring signals, or new job listings from named companies (startups, competitors, portfolio companies). The tool auto-detects each company's applicant-tracking system (Greenhouse, Lever, Ashby, SmartRecruiters) from a domain, company name, or careers-page URL, and returns structured job rows with title, department, location, remote flag, experience level, posting date, apply URL and — when the board publishes it — a normalised salary range (each salary is flagged as board-published or absent, never guessed). Set onlyNewJobs=true to get only postings that appeared since the previous check (and includeClosedJobs=true to also learn which postings closed). Good for: job-search assistants, sales/recruiting intel, competitor hiring monitoring, market research.",
+   "pricing": "$0.003 per job row + $0.005 per company board checked; optional full job descriptions $0.010 per job",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "atsPlatforms": {
+      "type": "array",
+      "title": "ATS platforms",
+      "description": "Which ATS platforms to consider during auto-detection and fetching.",
+      "default": [
+       "greenhouse",
+       "lever",
+       "ashby",
+       "smartrecruiters"
+      ],
+      "items": {
+       "type": "string",
+       "enum": [
+        "greenhouse",
+        "lever",
+        "ashby",
+        "smartrecruiters"
+       ]
+      }
+     },
+     "companies": {
+      "type": "array",
+      "title": "Companies (domain, careers URL, board URL or slug)",
+      "description": "One entry per company: a domain (stripe.com), a careers page URL, an ATS board URL (boards.greenhouse.io/stripe, jobs.lever.co/palantir, jobs.ashbyhq.com/…, jobs.smartrecruiters.com/Canva) or a bare board slug (linear). Leave empty to run the built-in demo set (Stripe/Greenhouse, Palantir/Lever, Linear/Ashby).",
+      "default": [
+       "stripe.com",
+       "https://jobs.lever.co/palantir",
+       "linear"
+      ]
+     },
+     "experienceLevel": {
+      "type": "string",
+      "title": "Experience level filter",
+      "description": "Filter by inferred experience level. Inference uses explicit year requirements in the posting first, then title signals (intern/junior/graduate = fresher-0-years; senior/staff/principal = 5+). SmartRecruiters' own level field is normalised into the same buckets. Jobs whose level cannot be inferred are excluded when a filter is set.",
+      "enum": [
+       "any",
+       "fresher-0-years",
+       "0-2",
+       "3-5",
+       "5+"
+      ],
+      "default": "any"
+     },
+     "includeClosedJobs": {
+      "type": "boolean",
+      "title": "Include closed jobs",
+      "description": "Also emit one row (isClosed=true) for every job that was present in the previous run of the same board but has since disappeared.",
+      "default": false
+     },
+     "includeDescription": {
+      "type": "boolean",
+      "title": "Include full description text (add-on: +$0.010/job)",
+      "description": "Include the full plain-text job description in each row (descriptionText). Add-on pricing: each job delivered with description text is charged the 'job-with-description' event ($0.010) in addition to the base 'job' event. Slower and larger output; salary and experience inference use the description either way.",
+      "default": false
+     },
+     "keywords": {
+      "type": "array",
+      "title": "Keywords filter",
+      "description": "Only deliver jobs whose title, department, team or description contains at least one of these keywords (case-insensitive).",
+      "default": []
+     },
+     "locations": {
+      "type": "array",
+      "title": "Locations filter",
+      "description": "Only deliver jobs whose location contains at least one of these strings (case-insensitive), e.g. \"Berlin\" or \"Remote\".",
+      "default": []
+     },
+     "maxJobsPerCompany": {
+      "type": "integer",
+      "title": "Max jobs per company",
+      "description": "Maximum delivered jobs per company board per run. Raise it (up to 500) for large boards; the built-in demo set is sized for the default 100.",
+      "default": 100
+     },
+     "onlyNewJobs": {
+      "type": "boolean",
+      "title": "Only new jobs since last run",
+      "description": "Emit only jobs that were not present in the previous run of the same board. State is kept per board in the Actor's key-value store, so this is designed for scheduled runs. The first run for a board emits all current jobs as the baseline (isNew=true). Turn off to get the full board every run.",
+      "default": true
+     },
+     "postedWithinDays": {
+      "type": "integer",
+      "title": "Posted within days (0 = any)",
+      "description": "Only deliver jobs published within the last N days. 0 = no date limit.",
+      "default": 0
+     },
+     "remoteOnly": {
+      "type": "boolean",
+      "title": "Remote jobs only",
+      "description": "Only deliver jobs flagged remote (or with 'Remote' in the location / workplace type).",
+      "default": false
+     },
+     "salaryOnly": {
+      "type": "boolean",
+      "title": "Only jobs with salary data",
+      "description": "Only deliver jobs where a salary range could be determined (from the ATS or parsed from the description).",
+      "default": false
+     }
+    }
+   }
+  },
+  {
+   "name": "get_telegram_channel_posts",
+   "actorId": "mukedlii/telegram-channel-posts-monitor",
+   "actorNumericId": "Z4zZ56UabLpNc1dgL",
+   "storeUrl": "https://apify.com/mukedlii/telegram-channel-posts-monitor",
+   "description": "Get posts from public Telegram channels. Use when the user wants the latest posts, a channel export, or ongoing monitoring of named public Telegram channels (news, crypto, community, competitor channels). Returns post text, date, views, forwards, media info and links. Set onlyNewPosts=true to return only posts published since the previous check — built for scheduled monitoring.",
+   "pricing": "$0.004 per post + $0.005 per channel checked",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "channels": {
+      "type": "array",
+      "title": "Channels (username, @name, t.me URL or ID)",
+      "description": "Public channel identifiers: a username (telegram), an @name (@durov), a t.me URL (https://t.me/s/telegram) or a numeric channel ID as a string. Channels that disable the public web preview cannot be read and are never charged."
+     },
+     "includeMediaInfo": {
+      "type": "boolean",
+      "title": "Include media info",
+      "description": "Detect whether each post carries media and its type (photo / video / file / poll / audio / none) from the preview markup.",
+      "default": true
+     },
+     "maxPostsPerChannel": {
+      "type": "integer",
+      "title": "Max posts per channel",
+      "description": "Maximum posts delivered per channel per run (the newest ones).",
+      "default": 100,
+      "minimum": 1,
+      "maximum": 5000
+     },
+     "minViews": {
+      "type": "integer",
+      "title": "Minimum views filter (optional)",
+      "description": "Only deliver posts with at least this many views. Leave empty for no filter. Filtered-out posts are not charged.",
+      "minimum": 0
+     },
+     "onlyNewPosts": {
+      "type": "boolean",
+      "title": "Only new posts since last run",
+      "description": "Emit only posts that were not present in the previous run of the same channel. State is kept per channel in the Actor's key-value store, so this is designed for scheduled runs. The first run for a channel emits all fetched posts as the baseline (isNew=true). Turn off to get the archive every run.",
+      "default": false
+     }
+    },
+    "required": [
+     "channels"
+    ]
+   }
+  },
+  {
+   "name": "get_youtube_transcripts",
+   "actorId": "mukedlii/youtube-transcript-bulk",
+   "actorNumericId": "nPyhbCUxpqi47xzmK",
+   "storeUrl": "https://apify.com/mukedlii/youtube-transcript-bulk",
+   "description": "Get transcripts/subtitles for YouTube videos in bulk. Use when the user wants to read, summarise, quote, translate or feed a video into an AI/RAG pipeline. Pass one or more video URLs or IDs; returns the full transcript text (optionally with timestamps) in the requested languages where available.",
+   "pricing": "$0.01 per video transcript",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "includeTimestamps": {
+      "type": "boolean",
+      "title": "Include timestamps in segments",
+      "description": "If true, each segment includes its start time and duration in seconds. If false, segments contain text only. The full text is always included either way.",
+      "default": true
+     },
+     "languages": {
+      "type": "array",
+      "title": "Preferred caption languages",
+      "description": "Language codes in order of preference, e.g. [\"en\", \"de\"]. Manually created captions are preferred over auto-generated ones. If none of the preferred languages exist, the first available transcript is used.",
+      "default": [
+       "en"
+      ]
+     },
+     "videos": {
+      "type": "array",
+      "title": "Video URLs or IDs",
+      "description": "List of YouTube video URLs (watch, youtu.be, Shorts, embed or live links) or bare 11-character video IDs. Maximum 100 per run."
+     }
+    },
+    "required": [
+     "videos"
+    ]
+   }
+  },
+  {
+   "name": "get_youtube_comments",
+   "actorId": "mukedlii/youtube-comments-export",
+   "actorNumericId": "LQ4NVIyuVfUfpAYlB",
+   "storeUrl": "https://apify.com/mukedlii/youtube-comments-export",
+   "description": "Export comments (and optionally replies) from YouTube videos. Use when the user wants audience feedback, sentiment material, questions asked under a video, or a comment dataset for analysis. Returns comment text, author, likes, publish date and reply linkage, sorted newest or by relevance.",
+   "pricing": "$0.004 per comment",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "includeReplies": {
+      "type": "boolean",
+      "title": "Include replies",
+      "description": "If true, replies under top-level comments are exported too (marked isReply=true, with parentCommentId). Replies count toward maxComments and are charged like comments.",
+      "default": false
+     },
+     "maxComments": {
+      "type": "integer",
+      "title": "Maximum comments per video",
+      "description": "Maximum comments to export per video (1-10000). You only pay for comments actually delivered.",
+      "default": 100,
+      "minimum": 1,
+      "maximum": 10000
+     },
+     "sort": {
+      "type": "string",
+      "title": "Sort order",
+      "description": "top = YouTube's top-comments ranking; newest = newest first.",
+      "enum": [
+       "top",
+       "newest"
+      ],
+      "default": "top"
+     },
+     "videos": {
+      "type": "array",
+      "title": "Video URLs or IDs",
+      "description": "List of YouTube video URLs (watch, youtu.be, Shorts, embed or live links) or bare 11-character video IDs. Maximum 20 per run."
+     }
+    },
+    "required": [
+     "videos"
+    ]
+   }
+  },
+  {
+   "name": "get_google_play_reviews",
+   "actorId": "mukedlii/google-play-reviews-export",
+   "actorNumericId": "akFiclhMQ5zhqonxq",
+   "storeUrl": "https://apify.com/mukedlii/google-play-reviews-export",
+   "description": "Export user reviews of an Android app from Google Play. Use when the user wants app feedback, complaint mining, competitor app analysis, or rating trends for a named app. Pass the app package ID (e.g. com.instagram.android); returns review text, star rating, date, app version and developer replies, filterable by country, language and minimum rating.",
+   "pricing": "$0.004 per review",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "appId": {
+      "type": "string",
+      "title": "App package name or Google Play URL",
+      "description": "Android app package name (e.g. com.instagram.android) or a full Google Play URL (https://play.google.com/store/apps/details?id=...)."
+     },
+     "country": {
+      "type": "string",
+      "title": "Country",
+      "description": "Two-letter country code of the storefront to read reviews from, e.g. us, gb, de, hu, in, br.",
+      "default": "us"
+     },
+     "language": {
+      "type": "string",
+      "title": "Language",
+      "description": "Two-letter language code for the reviews, e.g. en, de, hu, es, pt.",
+      "default": "en"
+     },
+     "maxReviews": {
+      "type": "integer",
+      "title": "Maximum reviews",
+      "description": "Maximum number of reviews to export in this run (1-5000). You only pay for reviews actually delivered.",
+      "default": 100,
+      "minimum": 1,
+      "maximum": 5000
+     },
+     "minRating": {
+      "type": "string",
+      "title": "Minimum rating",
+      "description": "Only export reviews with at least this star rating.",
+      "enum": [
+       "all",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "default": "all"
+     },
+     "sort": {
+      "type": "string",
+      "title": "Sort order",
+      "description": "newest = most recent first; most_relevant = Google's relevance ranking.",
+      "enum": [
+       "newest",
+       "most_relevant"
+      ],
+      "default": "newest"
+     }
+    },
+    "required": [
+     "appId"
+    ]
+   }
+  },
+  {
+   "name": "find_local_business_contacts",
+   "actorId": "mukedlii/google-maps-email-finder",
+   "actorNumericId": "22ohEXR6MZEhXusdI",
+   "storeUrl": "https://apify.com/mukedlii/google-maps-email-finder",
+   "description": "Find local businesses and their contact details from Google Maps search. Use when the user wants leads or a contact list for a type of business in a place (e.g. 'dentists in Austin', 'car dealers in Budapest'): returns business name, address, phone, website, rating — and public email addresses and social profiles extracted from the business website when available. Set only_with_email=true when the user only wants businesses with a found email.",
+   "pricing": "$0.05 per business result (includes email extraction)",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "google_api_key": {
+      "type": "string",
+      "title": "Google Places API key (required)",
+      "description": "Your Google Places API key. Free $200 credit/month = ~10,000 searches. Get one at console.cloud.google.com. Use Apify Secret (e.g. @GOOGLE_API_KEY)."
+     },
+     "query": {
+      "type": "string",
+      "title": "Search query",
+      "description": "What to search for on Google Maps (e.g. 'coffee shops', 'dentists', 'lawyers', 'hair salons').",
+      "default": "coffee shops"
+     },
+     "location": {
+      "type": "string",
+      "title": "Location",
+      "description": "City, region or country to search in (e.g. 'New York, NY', 'London, UK', 'Budapest, Hungary', 'Toronto, Canada').",
+      "default": "New York, NY"
+     },
+     "max_results": {
+      "type": "integer",
+      "title": "Max results",
+      "description": "Maximum number of businesses to return. Google Places API returns up to 60 per query (3 pages of 20).",
+      "default": 60,
+      "minimum": 1,
+      "maximum": 60
+     },
+     "extract_emails": {
+      "type": "boolean",
+      "title": "Extract emails from websites",
+      "description": "Visit each business website and extract email addresses found on the page.",
+      "default": true
+     },
+     "extract_phones": {
+      "type": "boolean",
+      "title": "Extract additional phones from websites",
+      "description": "Also extract phone numbers found on the business website (in addition to the Google Maps phone).",
+      "default": true
+     },
+     "extract_social": {
+      "type": "boolean",
+      "title": "Extract social media links",
+      "description": "Extract Facebook, Instagram, LinkedIn, Twitter links from the business website.",
+      "default": false
+     },
+     "min_rating": {
+      "type": "number",
+      "title": "Minimum Google rating",
+      "description": "Only return businesses with Google rating >= this value. 0 = all.",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 5
+     },
+     "only_with_email": {
+      "type": "boolean",
+      "title": "Only return businesses with email",
+      "description": "Filter out businesses where no email address was found.",
+      "default": false
+     },
+     "only_with_website": {
+      "type": "boolean",
+      "title": "Only return businesses with website",
+      "description": "Filter out businesses that have no website listed on Google Maps.",
+      "default": false
+     },
+     "language": {
+      "type": "string",
+      "title": "Results language",
+      "description": "Language code for Google Maps results (e.g. 'en', 'hu', 'de', 'fr').",
+      "default": "en"
+     },
+     "webhook_url": {
+      "type": "string",
+      "title": "Webhook URL (optional)",
+      "description": "POST results to this URL when done (Zapier, Make, n8n, etc.)."
+     }
+    },
+    "required": [
+     "google_api_key",
+     "query",
+     "location"
+    ]
+   }
+  },
+  {
+   "name": "search_hungarian_jobs_profession_hu",
+   "actorId": "mukedlii/profession-hu-job-scraper",
+   "actorNumericId": "1H64IoaCe5vZ4DBAb",
+   "storeUrl": "https://apify.com/mukedlii/profession-hu-job-scraper",
+   "description": "Search current job listings on Profession.hu, Hungary's largest job board. Use when the user asks about jobs in Hungary, Hungarian-language listings, or hiring at Hungarian employers. Search by keyword and/or a Profession.hu search URL; returns structured listing rows (title, employer, location, link, posting details).",
+   "pricing": "$0.01 per listing + $0.005 per run",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "searchUrl": {
+      "type": "string",
+      "title": "Keresési URL",
+      "description": "A profession.hu keresési URL",
+      "default": "https://www.profession.hu/allasok"
+     },
+     "maxPages": {
+      "type": "integer",
+      "title": "Maximum oldalak száma",
+      "description": "Hány oldalt scrape-eljen",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 50
+     },
+     "keyword": {
+      "type": "string",
+      "title": "Kulcsszó szűrő (opcionális)",
+      "description": "Szűrj pozícióra vagy cégre (pl. 'fejlesztő', 'marketing')"
+     }
+    },
+    "required": [
+     "searchUrl"
+    ]
+   }
+  },
+  {
+   "name": "get_electricity_price_data",
+   "actorId": "mukedlii/global-electricity-price-monitor",
+   "actorNumericId": "fuChsEaQMxXAIuKEH",
+   "storeUrl": "https://apify.com/mukedlii/global-electricity-price-monitor",
+   "description": "Get current electricity price data by country. Use when the user asks about energy prices, compares electricity costs across countries, or wants price data for a cost model or relocation/business decision. Returns per-country price rows; pass priceThreshold to only get countries above a price level. (Email-alert inputs of the underlying Actor are intentionally not exposed through MCP.)",
+   "pricing": "$0.02 per country row + $0.005 per run",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "countries": {
+      "type": "array",
+      "title": "Countries to Monitor",
+      "description": "Country codes: DE, FR, AT, HU, CZ, SK, RO, PL, IT, ES, NL, BE, CH, SI, HR",
+      "default": [
+       "DE",
+       "FR",
+       "AT",
+       "HU",
+       "CZ",
+       "SK",
+       "RO",
+       "PL",
+       "IT",
+       "ES",
+       "NL",
+       "BE",
+       "CH",
+       "SI",
+       "HR"
+      ]
+     },
+     "priceThreshold": {
+      "type": "integer",
+      "title": "Price Alert Threshold (EUR/MWh)",
+      "description": "Alert if any country exceeds this",
+      "default": 200,
+      "minimum": 0,
+      "maximum": 1000
+     }
+    }
+   }
+  }
+ ],
+ "pending_publication": [
+  {
+   "name": "monitor_competitor_google_ads",
+   "actorId": "mukedlii/google-ads-new-ads-monitor",
+   "actorNumericId": "aXXSFZYbPBGqvdru1",
+   "storeUrl": "https://apify.com/mukedlii/google-ads-new-ads-monitor",
+   "description": "Monitor a competitor's or advertiser's NEW Google ads. Use when the user wants to know what ads a company started running recently, track competitor campaigns, or collect ad creatives for research. Queries the Google Ads Transparency data by advertiser domain and returns ad rows; image-ad text is recovered with OCR so image ads are searchable too. Set onlyNewAds=true to return only ads not seen in previous checks. STATUS: launching soon — not yet callable.",
+   "pricing": "$0.0015 per ad + $0.003 per OCR'd image ad + $0.005 per advertiser checked",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "advertisers": {
+      "type": "array",
+      "title": "Advertisers (domains or AR... IDs)",
+      "description": "Advertiser domains ('nike.com', 'shopify.com') or advertiser IDs ('AR...'). Domains are resolved against the Transparency Center automatically."
+     },
+     "maxAdsPerTarget": {
+      "type": "integer",
+      "title": "Max ads per advertiser x region",
+      "description": "Maximum ads read per advertiser x region per run (the feed paginates at 40 per page).",
+      "default": 200,
+      "minimum": 1,
+      "maximum": 2000
+     },
+     "ocrImageAds": {
+      "type": "boolean",
+      "title": "OCR image ads for text",
+      "description": "Run OCR on image creatives to recover their ad text. Text is delivered (and charged as an 'ocr-text' event) only at 80%+ mean word confidence; below the gate the ad is delivered without text. Adds roughly a second per image ad.",
+      "default": true
+     },
+     "onlyNewAds": {
+      "type": "boolean",
+      "title": "Only new ads since last run",
+      "description": "Emit only ads not delivered in a previous run of the same advertiser x region. State is kept in a named key-value store, so this is designed for scheduled runs. The first run emits all fetched ads as the baseline.",
+      "default": true
+     },
+     "regions": {
+      "type": "array",
+      "title": "Regions (country codes)",
+      "description": "Region (country) codes to watch, ISO alpha-2: US, GB, DE, FR, HU, ... Each advertiser is checked in each region."
+     },
+     "useProxy": {
+      "type": "boolean",
+      "title": "Use datacenter proxy rotation",
+      "description": "Route RPC calls through Apify datacenter proxy sessions, rotating every 8 calls (Google enforces a per-IP budget on the Transparency endpoints). Turn off only for small one-off checks.",
+      "default": true
+     }
+    }
+   }
+  },
+  {
+   "name": "search_sam_gov_opportunities",
+   "actorId": "mukedlii/sam-gov-opportunity-monitor",
+   "actorNumericId": "aJhvbCrAc52PhiSvg",
+   "storeUrl": "https://apify.com/mukedlii/sam-gov-opportunity-monitor",
+   "description": "Watch SAM.gov (US federal contract opportunities) for new AND amended notices. Use when the user sells to the US government, bids on federal contracts, or tracks opportunities by NAICS code, agency, set-aside type or state. Unlike SAM.gov's own alerts, this tool reports amendments to already-published notices and names exactly which fields changed (deadline, description, set-aside...). No API key needed. STATUS: launching soon — not yet callable.",
+   "pricing": "$0.002 per new notice + $0.010 per amendment + $0.005 per feed check",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "agencies": {
+      "type": "array",
+      "title": "Agencies (name fragments)",
+      "description": "Agency name fragments, case-insensitive substring match on the department/agency, e.g. 'VETERANS AFFAIRS' or 'DEPT OF DEFENSE'."
+     },
+     "keywords": {
+      "type": "array",
+      "title": "Keywords in title",
+      "description": "Words or phrases matched (case-insensitive substring) against the notice title."
+     },
+     "maxItems": {
+      "type": "integer",
+      "title": "Max rows per run",
+      "description": "Maximum rows delivered per run (1-5000).",
+      "default": 500,
+      "minimum": 1,
+      "maximum": 5000
+     },
+     "naicsCodes": {
+      "type": "array",
+      "title": "NAICS codes / prefixes",
+      "description": "NAICS codes or prefixes, e.g. '5415' matches all of 5415xx, '541512' is exact. Leave empty (with all other filters empty) for the zero-config default 5415."
+     },
+     "noticeTypes": {
+      "type": "array",
+      "title": "Notice types",
+      "description": "Exact notice types, e.g. 'Combined Synopsis/Solicitation', 'Solicitation', 'Sources Sought', 'Presolicitation', 'Special Notice', 'Award Notice'."
+     },
+     "onlyNewAndChanged": {
+      "type": "boolean",
+      "title": "Only new & amended notices",
+      "description": "On: scheduled runs deliver only notices that are new or amended since the previous run of the same saved search (state is kept per filter combination in a named key-value store). The first run delivers every match as the baseline. Off: every run delivers all matches in the window.",
+      "default": true
+     },
+     "postedWithinDays": {
+      "type": "integer",
+      "title": "Posted within days",
+      "description": "Only notices posted within the last N days are considered (1-90). The official extract is regenerated once a day, so 2 is a good value for a daily schedule; 7 suits a first baseline run.",
+      "default": 7,
+      "minimum": 1,
+      "maximum": 90
+     },
+     "pscCodes": {
+      "type": "array",
+      "title": "PSC codes / prefixes",
+      "description": "PSC / classification codes or prefixes, e.g. 'D3', 'R425', '70'."
+     },
+     "setAsideCodes": {
+      "type": "array",
+      "title": "Set-aside codes",
+      "description": "Set-aside codes, e.g. 'SBA' (small business), 'SDVOSBC' (service-disabled veteran-owned), 'HZC' (HUBZone), 'WOSB', 'EDWOSB', '8A'."
+     },
+     "states": {
+      "type": "array",
+      "title": "Place-of-performance states",
+      "description": "Place-of-performance state codes, e.g. 'VA', 'MD', 'DC', 'TX'."
+     }
+    }
+   }
+  },
+  {
+   "name": "monitor_shopify_store_changes",
+   "actorId": "mukedlii/shopify-change-monitor",
+   "actorNumericId": "GK1eWjN1QUWbQLvPH",
+   "storeUrl": "https://apify.com/mukedlii/shopify-change-monitor",
+   "description": "Detect what changed in a Shopify store's catalogue. Use when the user tracks a competitor store, a supplier, or their own store: returns only products that are new or changed (price, title, availability) since the previous check, instead of the whole catalogue. Pass one or more store domains. STATUS: launching soon — not yet callable.",
+   "pricing": "$0.003 per changed product + $0.005 per store checked",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "maxProductsPerStore": {
+      "type": "integer",
+      "title": "Max products per store",
+      "description": "Maximum products read per store per run (the feed is paginated at 250 per page). Large flagship stores can hold tens of thousands of products; raise the cap if you need the full catalogue.",
+      "default": 1000,
+      "minimum": 1,
+      "maximum": 10000
+     },
+     "onlyChanges": {
+      "type": "boolean",
+      "title": "Only changes since last run",
+      "description": "Emit only products that are new, changed or removed relative to the previous run of the same store. State is kept per store in a named key-value store, so this is designed for scheduled runs. The first run for a store emits every product as a 'new' baseline row. Turn off to receive the full current catalogue on every run.",
+      "default": true
+     },
+     "stores": {
+      "type": "array",
+      "title": "Store domains",
+      "description": "Shopify store domains to watch, e.g. 'gymshark.com' or 'your-store.myshopify.com'. Bare domains, full URLs and myshopify hosts all work."
+     }
+    }
+   }
+  },
+  {
+   "name": "track_press_coverage",
+   "actorId": "mukedlii/press-coverage-monitor",
+   "actorNumericId": "ql9ghr0ejhhBwDcbx",
+   "storeUrl": "https://apify.com/mukedlii/press-coverage-monitor",
+   "description": "Track new press and media coverage of a brand, company or person. Use when the user (typically PR, marketing or a founder) wants to know where they or a competitor were mentioned: returns new articles/clips with publisher, date, headline and link. Set onlyNewArticles=true for delta-only monitoring runs. STATUS: launching soon — not yet callable.",
+   "pricing": "$0.01 per clip + $0.01 per feed check",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "agencyName": {
+      "type": "string",
+      "title": "Agency name (for the report)",
+      "description": "Your agency / your name, printed on the coverage report header."
+     },
+     "clientName": {
+      "type": "string",
+      "title": "Client name (for the report)",
+      "description": "The client whose coverage you are tracking, printed on the report."
+     },
+     "edition": {
+      "type": "string",
+      "title": "Edition (country / language)",
+      "description": "Country/language edition of Google News to read.",
+      "enum": [
+       "en-US",
+       "en-GB",
+       "en-AU",
+       "en-CA",
+       "en-IN",
+       "de-DE",
+       "fr-FR",
+       "es-ES",
+       "it-IT",
+       "pl-PL",
+       "hu-HU",
+       "pt-BR",
+       "nl-NL",
+       "ja-JP"
+      ],
+      "default": "en-US"
+     },
+     "keywords": {
+      "type": "array",
+      "title": "Client brand keywords to monitor",
+      "description": "One Google News search per keyword. Full search syntax works: quotes for phrases, OR, site: filters, when:7d recency."
+     },
+     "maxArticlesPerFeed": {
+      "type": "integer",
+      "title": "Max clips per keyword",
+      "description": "Maximum clips delivered per keyword per run. Google News RSS returns at most about 100 items per feed.",
+      "default": 100,
+      "minimum": 1,
+      "maximum": 200
+     },
+     "onlyNewArticles": {
+      "type": "boolean",
+      "title": "Only new clips since last run",
+      "description": "Emit only clips not present in the previous run of the same keyword. State is kept per keyword in a named key-value store; designed for scheduled runs. The first run emits everything as the baseline.",
+      "default": false
+     },
+     "periodDays": {
+      "type": "integer",
+      "title": "Report period (days)",
+      "description": "Only clips published within the last N days are included in the dataset and the report.",
+      "default": 7,
+      "minimum": 1,
+      "maximum": 90
+     }
+    }
+   }
+  },
+  {
+   "name": "get_substack_posts",
+   "actorId": "mukedlii/substack-archive-scraper",
+   "actorNumericId": "JB7RW6aqJbwpnk7Xi",
+   "storeUrl": "https://apify.com/mukedlii/substack-archive-scraper",
+   "description": "Get posts from Substack publications. Use when the user wants to read, archive, summarise or monitor named Substack newsletters: returns post metadata and (optionally) body text, author and stats. Set onlyNewPosts=true to return only posts published since the previous check. STATUS: launching soon — not yet callable.",
+   "pricing": "$0.002 per post + $0.005 per publication checked",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "includeBody": {
+      "type": "boolean",
+      "title": "Include full post body text",
+      "description": "Also fetch each post's full body and include it as plain text (bodyText). Slower and larger output; paid posts return only the free preview, exactly as Substack serves it.",
+      "default": false
+     },
+     "maxPostsPerPublication": {
+      "type": "integer",
+      "title": "Max posts per publication",
+      "description": "Maximum posts delivered per publication per run (the newest ones).",
+      "default": 100,
+      "minimum": 1,
+      "maximum": 5000
+     },
+     "onlyFreePosts": {
+      "type": "boolean",
+      "title": "Free posts only",
+      "description": "Only deliver posts whose audience is free for everyone. Paid posts are filtered out and not charged.",
+      "default": false
+     },
+     "onlyNewPosts": {
+      "type": "boolean",
+      "title": "Only new posts since last run",
+      "description": "Emit only posts that were not present in the previous run of the same publication. State is kept per publication in the Actor's key-value store, so this is designed for scheduled runs. The first run for a publication emits all fetched posts as the baseline (isNew=true).",
+      "default": false
+     },
+     "publications": {
+      "type": "array",
+      "title": "Publications (slug, Substack URL or custom domain)",
+      "description": "Publication slugs (astralcodexten), full Substack URLs (https://astralcodexten.substack.com) or custom domains hosted on Substack (www.astralcodexten.com — the publication slug is detected from the site's page source). Sites not hosted on Substack cannot be read and are never charged."
+     },
+     "searchQuery": {
+      "type": "string",
+      "title": "Search query (optional)",
+      "description": "Only deliver posts matching this search text. Passed to the archive API where supported; otherwise applied to titles and subtitles. Leave empty for the full archive."
+     }
+    },
+    "required": [
+     "publications"
+    ]
+   }
+  },
+  {
+   "name": "monitor_google_news",
+   "actorId": "mukedlii/google-news-monitor",
+   "actorNumericId": "G5a70CjnODVMgq1gL",
+   "storeUrl": "https://apify.com/mukedlii/google-news-monitor",
+   "description": "Monitor Google News for keywords or topics and get only the new articles. Use when the user wants news alerts about a brand, person, company or topic without re-reading old results: returns new article rows with publisher, date, headline and link, by edition/language. STATUS: launching soon — not yet callable.",
+   "pricing": "$0.002 per article + $0.005 per feed check",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "customCeid": {
+      "type": "string",
+      "title": "Custom ceid (optional)",
+      "description": "Custom ceid parameter (e.g. US:en). Overrides the edition preset. Leave empty unless you use a custom hl/gl pair."
+     },
+     "customGl": {
+      "type": "string",
+      "title": "Custom country / gl (optional)",
+      "description": "Custom country code for the gl parameter (e.g. US, HU). Overrides the edition preset."
+     },
+     "customHl": {
+      "type": "string",
+      "title": "Custom language / hl (optional)",
+      "description": "Custom language code for the hl parameter (e.g. en-US, hu). Overrides the edition preset."
+     },
+     "edition": {
+      "type": "string",
+      "title": "Edition (country / language)",
+      "description": "Country/language edition of Google News to read. Use the custom hl/gl/ceid fields below for any other edition.",
+      "enum": [
+       "en-US",
+       "en-GB",
+       "en-AU",
+       "en-CA",
+       "en-IN",
+       "de-DE",
+       "fr-FR",
+       "es-ES",
+       "it-IT",
+       "pl-PL",
+       "hu-HU",
+       "pt-BR",
+       "nl-NL",
+       "ja-JP"
+      ],
+      "default": "en-US"
+     },
+     "includeTopStories": {
+      "type": "boolean",
+      "title": "Include top stories",
+      "description": "Also fetch the edition's top stories (front page) feed.",
+      "default": false
+     },
+     "keywords": {
+      "type": "array",
+      "title": "Keywords to monitor",
+      "description": "One Google News search per keyword. Full search syntax is supported: quotes for phrases, OR, site: filters and when:1d / when:7d recency operators. Leave empty if you only want top stories or topics."
+     },
+     "maxArticlesPerFeed": {
+      "type": "integer",
+      "title": "Max articles per feed",
+      "description": "Maximum articles delivered per feed (keyword, top stories or topic) per run. Google News RSS returns at most about 100 items per feed.",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 200
+     },
+     "onlyNewArticles": {
+      "type": "boolean",
+      "title": "Only new articles since last run",
+      "description": "Emit only articles that were not present in the previous run of the same feed. State is kept per feed in a named key-value store, so this is designed for scheduled runs. The first run for a feed emits all fetched articles as the baseline (isNew=true).",
+      "default": false
+     },
+     "resolvePublisherUrl": {
+      "type": "boolean",
+      "title": "Resolve publisher URLs",
+      "description": "Resolve the real publisher URL behind each Google News link (articleUrl). Costs a little extra time per article; on failure the row still carries the Google News link.",
+      "default": true
+     },
+     "topics": {
+      "type": "array",
+      "title": "Topic sections (optional)",
+      "description": "Topic sections to fetch: World, Business, Technology, Science. Leave empty for none."
+     }
+    }
+   }
+  },
+  {
+   "name": "audit_domain_changes",
+   "actorId": "mukedlii/domain-audit-monitor",
+   "actorNumericId": "EozOcqhKzbX9Lq0Yi",
+   "storeUrl": "https://apify.com/mukedlii/domain-audit-monitor",
+   "description": "Audit domains and detect changes: WHOIS/expiry, DNS records, and email-security setup (SPF, DMARC, DKIM). Use when the user wants a deliverability/security check of a domain, or to be told when a watched domain's DNS, expiry or email authentication changes. Set onlyChanges=true for delta-only monitoring. STATUS: launching soon — not yet callable.",
+   "pricing": "$0.0025 per domain audit + $0.005 per detected change",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "dkimSelectors": {
+      "type": "array",
+      "title": "DKIM selectors (optional)",
+      "description": "DKIM selectors to probe at {selector}._domainkey.{domain}. Leave empty for the built-in list: default, google, selector1, selector2, k1, mail, dkim."
+     },
+     "domains": {
+      "type": "array",
+      "title": "Domains",
+      "description": "Domains to audit, e.g. 'example.com'. Bare domains or full URLs both work."
+     },
+     "onlyChanges": {
+      "type": "boolean",
+      "title": "Only changes since last run",
+      "description": "Emit only domains whose audit changed relative to the previous run (registration, nameservers, mail routing, SPF, DMARC, DKIM or score). State is kept per domain in a named key-value store, so this is designed for scheduled runs. The first run emits every audited domain as a 'new' baseline row. Turn off to receive the full audit on every run.",
+      "default": true
+     }
+    }
+   }
+  },
+  {
+   "name": "get_app_store_reviews",
+   "actorId": "mukedlii/app-store-reviews-monitor",
+   "actorNumericId": "kKKdEjOrxO3P58aTV",
+   "storeUrl": "https://apify.com/mukedlii/app-store-reviews-monitor",
+   "description": "Monitor iOS App Store reviews and search rankings across storefronts. Use when the user tracks feedback on an iPhone/iPad app in multiple countries, or wants to know where an app ranks for a keyword in a given storefront. Returns new reviews (set onlyNewReviews=true for delta runs) and rank rows. Coverage varies by storefront and time — some country feeds intermittently return no data. STATUS: launching soon — not yet callable.",
+   "pricing": "$0.001 per review + $0.005 per app checked",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "apps": {
+      "type": "array",
+      "title": "Apps (IDs or App Store URLs)",
+      "description": "Apps to monitor: numeric App Store IDs (e.g. 324684580) or full App Store URLs."
+     },
+     "countries": {
+      "type": "array",
+      "title": "Storefronts (country codes)",
+      "description": "Storefront country codes to sweep, e.g. us, gb, de, fr, hu. The public review feed caps at 500 reviews per storefront — sweeping more storefronts is how you get past that ceiling. About 30 storefronts are practical per run."
+     },
+     "maxReviewsPerApp": {
+      "type": "integer",
+      "title": "Max reviews per app x storefront",
+      "description": "Maximum reviews delivered per app x storefront per run.",
+      "default": 500,
+      "minimum": 1,
+      "maximum": 5000
+     },
+     "onlyNewReviews": {
+      "type": "boolean",
+      "title": "Only new reviews since last run",
+      "description": "Emit only reviews not delivered in a previous run of the same app x storefront. State is kept in a named key-value store, so this is designed for scheduled runs. The first run emits all fetched reviews as the baseline.",
+      "default": true
+     },
+     "rankKeywords": {
+      "type": "array",
+      "title": "Rank keywords (optional)",
+      "description": "Optional keywords: for each keyword x storefront, one 'rank' row records the app's position in App Store search results (null when outside the top 200). Rank rows are not charged per row."
+     }
+    }
+   }
+  }
+ ]
+}
