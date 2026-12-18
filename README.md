@@ -67,6 +67,7 @@ kept per Apify account by the Actors themselves.
 | `find_company_job_postings` | Open roles / new job postings at specific companies (Greenhouse, Lever, Ashby, SmartRecruiters auto-detected from a domain or name); salary ranges when the board publishes them; only-new and closed-job detection | $0.003/job + $0.005/company checked; full descriptions +$0.010/job |
 | `get_telegram_channel_posts` | Latest posts or an export from public Telegram channels; only-new monitoring mode | $0.004/post + $0.005/channel checked |
 | `get_youtube_transcripts` | Transcripts/subtitles of YouTube videos, in bulk, for summarising, quoting or RAG | $0.01/transcript |
+| `download_youtube_subtitles` | Subtitle files (.srt/.vtt/.txt data) for YouTube videos — re-upload, translation, editors, web players; same engine as the free web subtitle downloader | $0.01/video |
 | `get_youtube_comments` | Comments and replies under YouTube videos for feedback/sentiment analysis | $0.004/comment |
 | `get_google_play_reviews` | Google Play reviews of an Android app (feedback mining, competitor analysis) | $0.004/review |
 | `find_local_business_contacts` | Local-business leads from Google Maps with website, phone, rating — and public emails extracted from business websites | $0.05/business result |

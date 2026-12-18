@@ -60,7 +60,7 @@ provide the repository URL and the fields below.
 - **Tagline:**
   > Live web-data tools for agents — jobs, Telegram, YouTube, reviews & leads via Apify Actors
 - **Description:**
-  > A dependency-free Python MCP server (stdio) that exposes eight live Apify Actors as intent-matched tools for AI agents: find_company_job_postings, get_telegram_channel_posts, get_youtube_transcripts, get_youtube_comments, get_google_play_reviews, find_local_business_contacts, search_hungarian_jobs_profession_hu, get_electricity_price_data. The operator supplies their own Apify token (APIFY_TOKEN); calls are billed per event at the Actors' public prices and only-new modes avoid paying twice for the same data.
+  > A dependency-free Python MCP server (stdio) that exposes eight live Apify Actors as nine intent-matched tools for AI agents: find_company_job_postings, get_telegram_channel_posts, get_youtube_transcripts, download_youtube_subtitles, get_youtube_comments, get_google_play_reviews, find_local_business_contacts, search_hungarian_jobs_profession_hu, get_electricity_price_data. The operator supplies their own Apify token (APIFY_TOKEN); calls are billed per event at the Actors' public prices and only-new modes avoid paying twice for the same data.
 - **Categories:** Data Extraction, Search, Monitoring, Developer Tools
 - **Install snippet (for the listing's config block):**
   ```json

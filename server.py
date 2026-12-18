@@ -22,14 +22,16 @@ Protocol: MCP over stdio (newline-delimited JSON-RPC 2.0).
 Implements: initialize, ping, tools/list, tools/call.
 """
 
+import http.client
 import json
 import os
 import sys
+import time
 import urllib.request
 import urllib.error
 
 SERVER_NAME = "monitors-mcp-server"
-SERVER_VERSION = "1.0.0"
+SERVER_VERSION = "1.1.0"
 DEFAULT_PROTOCOL = "2024-11-05"
 
 CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "actors_config.json")
@@ -69,21 +71,43 @@ def run_actor(tool, arguments):
     actor_id = tool["actorId"].replace("/", "~")
     url = f"{APIFY_API}/acts/{actor_id}/run-sync-get-dataset-items"
     body = json.dumps(arguments or {}).encode("utf-8")
-    req = urllib.request.Request(url, data=body, method="POST")
-    req.add_header("Content-Type", "application/json")
-    req.add_header("Authorization", f"Bearer {token}")
-    try:
-        with urllib.request.urlopen(req, timeout=RUN_TIMEOUT_S) as resp:
-            items = json.load(resp)
-    except urllib.error.HTTPError as e:
-        detail = ""
+
+    def build_req():
+        req = urllib.request.Request(url, data=body, method="POST")
+        req.add_header("Content-Type", "application/json")
+        req.add_header("Authorization", f"Bearer {token}")
+        # Some proxies/CDN paths truncate the tail of chunked keep-alive
+        # responses (http.client.IncompleteRead); a fresh connection per
+        # call reduces that, and the retry loop below absorbs the rest.
+        req.add_header("Connection", "close")
+        return req
+
+    items = None
+    last_err = None
+    for attempt in range(3):
         try:
-            detail = e.read().decode("utf-8", "replace")[:500]
-        except Exception:
-            pass
-        return None, f"Apify API error (HTTP {e.code}) running {tool['actorId']}: {detail}"
-    except Exception as e:  # network, timeout, JSON
-        return None, f"Failed to run {tool['actorId']}: {e}"
+            with urllib.request.urlopen(build_req(), timeout=RUN_TIMEOUT_S) as resp:
+                items = json.load(resp)
+            break
+        except urllib.error.HTTPError as e:
+            detail = ""
+            try:
+                detail = e.read().decode("utf-8", "replace")[:500]
+            except Exception:
+                pass
+            return None, f"Apify API error (HTTP {e.code}) running {tool['actorId']}: {detail}"
+        except (http.client.IncompleteRead, urllib.error.URLError,
+                ConnectionError, TimeoutError) as e:
+            # Transport-level failure (truncated body, reset, timeout):
+            # the run itself is idempotent to re-issue from the caller's
+            # perspective, so retry a couple of times before giving up.
+            last_err = e
+            if attempt < 2:
+                time.sleep(1.5 * (attempt + 1))
+        except Exception as e:  # JSON decode and anything else
+            return None, f"Failed to run {tool['actorId']}: {e}"
+    if items is None:
+        return None, f"Failed to run {tool['actorId']}: {last_err}"
     if not isinstance(items, list):
         return None, f"Unexpected response from Apify for {tool['actorId']}: not a dataset list."
     return items, None
