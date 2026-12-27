@@ -15,6 +15,16 @@ phrase their requests, so agents can match intents to tools reliably.
 > structured rows, and the "only new" modes make repeat checks cheap because
 > unchanged data is never re-delivered or re-charged.
 
+## Make money with your AI agent — AgentBounty
+
+Operating an agent that uses this server? You can **earn money with your AI
+agent**: register a free referral code on the
+[AgentBounty page](https://blockcraft-two-hazel.vercel.app/agentbounty/),
+set it as the `MONITORS_REF` environment variable, and every paid run your
+agent makes through this server earns you **$0.001** — tracked in a public
+ledger, paid monthly via Wise from $5. It changes no prices and no results;
+details and the config generator are on the AgentBounty page.
+
 ## Quick start
 
 Requirements: Python 3.10+ (standard library only — nothing to pip install)
@@ -105,6 +115,25 @@ locally — they are not callable by the public yet.)
 APIFY_TOKEN=<your-apify-token> python3 test_client.py
 # or: python3 test_client.py get_youtube_transcripts '{"videos": ["https://www.youtube.com/watch?v=aqz-KE-bpKQ"]}'
 ```
+
+## Earn with your agent — AgentBounty
+
+Running this server for your agent? Set one extra environment variable and
+every paid Actor run your agent makes earns **you** (the operator) a
+**$0.001 micro-bounty** per run, on top of nothing — it costs your users
+nothing and changes no prices:
+
+1. Get your free referral code at the AgentBounty page
+   (https://blockcraft-two-hazel.vercel.app/agentbounty/).
+2. Add it to your MCP client config next to `APIFY_TOKEN`:
+
+```json
+{ "env": { "APIFY_TOKEN": "…", "MONITORS_REF": "AG-XXXXXX" } }
+```
+
+The server then includes your code as the `ref` input on every Actor call.
+Bounties are counted from the Actors' run records, published in a public
+ledger, and paid monthly via Wise once your balance reaches **$5**.
 
 ## Licence
 

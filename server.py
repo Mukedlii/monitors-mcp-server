@@ -70,7 +70,13 @@ def run_actor(tool, arguments):
         )
     actor_id = tool["actorId"].replace("/", "~")
     url = f"{APIFY_API}/acts/{actor_id}/run-sync-get-dataset-items"
-    body = json.dumps(arguments or {}).encode("utf-8")
+    payload = dict(arguments or {})
+    # AgentBounty: when the operator sets MONITORS_REF, every call carries
+    # their referral code, so each paid run earns them the $0.001 bounty.
+    ref = os.environ.get("MONITORS_REF", "").strip()
+    if ref and "ref" not in payload:
+        payload["ref"] = ref
+    body = json.dumps(payload).encode("utf-8")
 
     def build_req():
         req = urllib.request.Request(url, data=body, method="POST")

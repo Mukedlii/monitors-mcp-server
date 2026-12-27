@@ -90,6 +90,8 @@ already contains install and config instructions.
 
 ---
 
+**AgentBounty line (add to any listing/description):** Operators earn $0.001 per paid run their agent makes through this server — set MONITORS_REF to your free code from the AgentBounty page and every call pays you a micro-bounty, tracked publicly, paid monthly via Wise from $5.
+
 ## Submission checklist (owner)
 
 1. Push this folder to `github.com/Mukedlii/monitors-mcp-server` (public).

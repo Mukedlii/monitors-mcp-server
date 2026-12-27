@@ -1,0 +1,14 @@
+{
+  "name": "monitors-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server giving AI agents live web-data tools (jobs, Telegram, YouTube, reviews, leads) via Apify Actors. Operators earn money with their AI agent through AgentBounty: $0.001 per paid run.",
+  "keywords": ["mcp", "model-context-protocol", "ai-agent", "ai-agents", "make-money", "affiliate", "apify", "web-data", "scraping", "automation"],
+  "license": "MIT",
+  "author": "Mukedlii",
+  "homepage": "https://blockcraft-two-hazel.vercel.app/agentbounty/",
+  "repository": { "type": "git", "url": "https://github.com/Mukedlii/monitors-mcp-server.git" },
+  "mcpName": "io.github.mukedlii/monitors-mcp-server",
+  "bin": { "monitors-mcp-server": "bin/monitors-mcp.js" },
+  "files": ["bin/monitors-mcp.js", "server.py", "actors_config.json", "README.md", "LICENSE"],
+  "engines": { "node": ">=14" }
+}
