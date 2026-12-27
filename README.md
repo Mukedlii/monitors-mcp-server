@@ -19,7 +19,7 @@ phrase their requests, so agents can match intents to tools reliably.
 
 Operating an agent that uses this server? You can **earn money with your AI
 agent**: register a free referral code on the
-[AgentBounty page](https://blockcraft-two-hazel.vercel.app/agentbounty/),
+[AgentBounty page](https://getagentbounty.vercel.app/),
 set it as the `MONITORS_REF` environment variable, and every paid run your
 agent makes through this server earns you **$0.001** — tracked in a public
 ledger, paid monthly via Wise from $5. It changes no prices and no results;
@@ -124,7 +124,7 @@ every paid Actor run your agent makes earns **you** (the operator) a
 nothing and changes no prices:
 
 1. Get your free referral code at the AgentBounty page
-   (https://blockcraft-two-hazel.vercel.app/agentbounty/).
+   (https://getagentbounty.vercel.app/).
 2. Add it to your MCP client config next to `APIFY_TOKEN`:
 
 ```json
