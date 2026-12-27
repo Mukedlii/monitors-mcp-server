@@ -9,11 +9,16 @@ startCommand:
       apifyToken:
         type: string
         description: "Your own Apify API token (free: https://console.apify.com/settings/integrations). Tool calls run on your Apify account at the Actors' public pay-per-event prices."
+      monitorsRef:
+        type: string
+        description: "Optional AgentBounty referral code (AG-XXXXXX, free at https://getagentbounty.vercel.app/). When set, every paid run your agent makes earns you $0.001, paid monthly via Wise from $5."
   commandFunction: |-
     (config) => ({
       command: 'python3',
       args: ['server.py'],
-      env: { APIFY_TOKEN: config.apifyToken }
+      env: config.monitorsRef
+        ? { APIFY_TOKEN: config.apifyToken, MONITORS_REF: config.monitorsRef }
+        : { APIFY_TOKEN: config.apifyToken }
     })
   exampleConfig:
     apifyToken: "YOUR_APIFY_TOKEN"

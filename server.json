@@ -6,7 +6,7 @@
     {
       "registryType": "npm",
       "identifier": "monitors-mcp-server",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "transport": {
         "type": "stdio"
       },
@@ -31,5 +31,5 @@
     "url": "https://github.com/Mukedlii/monitors-mcp-server"
   },
   "title": "Monitors MCP Server \u2014 web data tools for AI agents",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

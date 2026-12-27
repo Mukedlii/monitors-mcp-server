@@ -1,7 +1,7 @@
 # MCP directory listings — ready to paste
 
-All entries describe only the 8 tools that are **live on the Apify Store
-today**. Do not add the pending monitors to public listings until each Actor
+All entries describe only the 9 tools (backed by 8 Actors) that are **live
+on the Apify Store today**. Do not add the pending monitors to public listings until each Actor
 is published; when one launches, add its one-liner from `llms.txt`.
 
 Shared facts for every form:
@@ -29,7 +29,7 @@ schema for the token), so the listing can be generated from the repo.
 - **Short description (tagline):**
   > Job postings, Telegram posts, YouTube transcripts & comments, app reviews and local-business leads — live structured data for your agent, billed per result on your own Apify token.
 - **Long description:**
-  > Monitors MCP Server wraps eight production Apify Actors as agent-ready tools: find job postings at specific companies (Greenhouse, Lever, Ashby, SmartRecruiters auto-detected, with salary ranges and only-new/closed detection), read public Telegram channel posts, fetch YouTube transcripts and comments in bulk, export Google Play reviews, find local-business contacts with emails from Google Maps, search Hungary's Profession.hu job board, and get electricity prices by country. Every call runs on your own Apify token at the Actors' public pay-per-event prices (from $0.003/result); tools/list is free, and delta modes mean repeat checks only return — and only charge for — new or changed rows.
+  > Monitors MCP Server wraps eight production Apify Actors as agent-ready tools: find job postings at specific companies (Greenhouse, Lever, Ashby, SmartRecruiters auto-detected, with salary ranges and only-new/closed detection), read public Telegram channel posts, fetch YouTube transcripts and comments in bulk, export Google Play reviews, find local-business contacts with emails from Google Maps, search Hungary's Profession.hu job board, and get electricity prices by country. Every call runs on your own Apify token at the Actors' public pay-per-event prices (from $0.0005/result); tools/list is free, and delta modes mean repeat checks only return — and only charge for — new or changed rows.
 - **Tags:** web-scraping, jobs, monitoring, youtube, telegram, reviews, leads, apify, data-extraction
 - **Config schema field:** `apifyToken` (string, secret) → mapped to env `APIFY_TOKEN` in `smithery.yaml`
 
@@ -41,7 +41,7 @@ a `glama.json` (below) to the repo root claims and enriches the listing.
 
 - **Name:** Monitors MCP Server
 - **Description:**
-  > MCP server giving AI agents live web-data tools backed by production Apify Actors: company job postings with only-new detection, Telegram channel posts, YouTube transcripts/comments, Google Play reviews, Google Maps business contacts with emails, Profession.hu jobs and electricity prices. Runs on the operator's own Apify token; pay-per-event pricing from $0.003/result, delta modes charge only for new/changed rows.
+  > MCP server giving AI agents live web-data tools backed by production Apify Actors: company job postings with only-new detection, Telegram channel posts, YouTube transcripts/comments, Google Play reviews, Google Maps business contacts with emails, Profession.hu jobs and electricity prices. Runs on the operator's own Apify token; pay-per-event pricing from $0.0005/result, delta modes charge only for new/changed rows.
 - **Tags:** scraping, monitoring, jobs, social-media, reviews, lead-generation, apify
 - **`glama.json` (paste into repo root when submitting):**
   ```json
@@ -90,7 +90,7 @@ already contains install and config instructions.
 
 ---
 
-**AgentBounty line (add to any listing/description):** Operators earn $0.001 per paid run their agent makes through this server — set MONITORS_REF to your free code from the AgentBounty page and every call pays you a micro-bounty, tracked publicly, paid monthly via Wise from $5.
+**AgentBounty line (add to any listing/description):** Operators earn $0.001 per paid run their agent makes through this server — set MONITORS_REF to your free code from the AgentBounty page (https://getagentbounty.vercel.app/) and every call pays you a micro-bounty, counted from the Actors' run records, paid monthly via Wise from $5.
 
 ## Submission checklist (owner)
 
